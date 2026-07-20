@@ -1,4 +1,4 @@
-# SCOPE — tf-mod-azuread-named-location
+# SCOPE — terraform-azuread-named-location
 
 Single-resource module. Manages one Microsoft Entra ID named location (an IP-range
 location **or** a country/region location) for use in Conditional Access policies.
@@ -7,7 +7,7 @@ location **or** a country/region location) for use in Conditional Access policie
 - `azuread_named_location.this` — rendered with mutually-exclusive `dynamic "ip"` / `dynamic "country"` blocks (exactly one per instance)
 
 ## Out of scope (consumed by ID, owned elsewhere)
-- `azuread_conditional_access_policy` — consumes this module's `object_id` in its `locations` condition (owned by `tf-mod-azuread-conditional-access-policy`)
+- `azuread_conditional_access_policy` — consumes this module's `object_id` in its `locations` condition (owned by `terraform-azuread-conditional-access-policy`)
 
 ## Data sources used
 - None. (`data.azuread_named_location` exists in the provider for read-only lookup of an
@@ -27,7 +27,7 @@ instead of a service principal, the **Conditional Access Administrator** or
 ## Emits
 | Output | Description | Typically consumed by |
 |---|---|---|
-| `object_id` | Object ID of the named location | `tf-mod-azuread-conditional-access-policy` (`conditions.locations.included_locations` / `excluded_locations`); CA automation |
+| `object_id` | Object ID of the named location | `terraform-azuread-conditional-access-policy` (`conditions.locations.included_locations` / `excluded_locations`); CA automation |
 | `id` | Fully-qualified Graph ID (`/identity/conditionalAccess/namedLocations/<object_id>`) | Import, diagnostics |
 | `display_name` | Display name | Audit, drift reports, policy documentation |
 | `location_type` | `"ip"` or `"country"` | Caller logic branching on location kind (e.g. CAE eligibility) |
@@ -74,4 +74,4 @@ No credential, password, or secret outputs — this resource exposes none, so th
   an existing object; lookup is a consumer concern, left out to keep `main.tf` a pure
   renderer with no plan-time reads.
 - **`object_id` is the primary output** — the universal key CA policies consume — consistent
-  with every other `tf-mod-azuread-*` module.
+  with every other `terraform-azuread-*` module.

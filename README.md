@@ -14,7 +14,7 @@ This module manages one **`azuread_named_location`** resource. A named location 
 - 🔢 **IP location** — public IPv4/IPv6 CIDR ranges, optionally marked **trusted**.
 - 🌍 **Country location** — ISO 3166-2 two-letter codes, with a configurable lookup method (`clientIpAddress` or `authenticatorAppGps`) and optional inclusion of unknown regions.
 - ✅ **Type-as-contract** — deeply-typed `object` inputs, baked-in safe defaults (`trusted = false`, `include_unknown_countries_and_regions = false`), and `validation {}` blocks that reject a malformed call at plan time.
-- 🔑 Emits **`object_id`** — the universal key consumed by `tf-mod-azuread-conditional-access-policy` location conditions.
+- 🔑 Emits **`object_id`** — the universal key consumed by `terraform-azuread-conditional-access-policy` location conditions.
 - ✅ Built and validated against **`hashicorp/azuread` `>= 2.0, < 4.0`** (verified against **v3.9.0**).
 
 > 💡 **Why it matters:** Named locations are the single source of truth for "where" in your Conditional Access posture. Defining them as code makes trusted-network and geo-blocking decisions reviewable, versioned, and auditable instead of hand-edited in the portal.
@@ -35,19 +35,19 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 
 ## 🗺️ Where this fits in the family
 
-This module is a leaf policy-building-block module — it takes no inputs from other `tf-mod-azuread-*` modules, defining an IP-range or country/region location from static configuration. Per SCOPE.md, its only downstream consumer is `tf-mod-azuread-conditional-access-policy`, which references this module's `object_id` in a `conditions.locations` include/exclude list.
+This module is a leaf policy-building-block module — it takes no inputs from other `terraform-azuread-*` modules, defining an IP-range or country/region location from static configuration. Per SCOPE.md, its only downstream consumer is `terraform-azuread-conditional-access-policy`, which references this module's `object_id` in a `conditions.locations` include/exclude list.
 
 ```mermaid
 flowchart LR
- THIS["tf-mod-azuread-named-location<br/>(THIS MODULE)"]
- CAP["tf-mod-azuread-conditional-access-policy"]
+ THIS["terraform-azuread-named-location<br/>(THIS MODULE)"]
+ CAP["terraform-azuread-conditional-access-policy"]
 
  THIS -->|"object_id"| CAP
 
  style THIS fill:#8957E5,color:#fff
 ```
 
-This module **consumes** no other module's outputs — its `ip`/`country` blocks are static configuration; it **emits** `object_id`, consumed by `tf-mod-azuread-conditional-access-policy`'s `conditions.locations.included_locations` / `excluded_locations` — see the Emits table in [SCOPE.md](./SCOPE.md).
+This module **consumes** no other module's outputs — its `ip`/`country` blocks are static configuration; it **emits** `object_id`, consumed by `terraform-azuread-conditional-access-policy`'s `conditions.locations.included_locations` / `excluded_locations` — see the Emits table in [SCOPE.md](./SCOPE.md).
 
 ---
 
@@ -57,7 +57,7 @@ A single resource with two mutually-exclusive dynamic blocks — exactly one of 
 
 ```mermaid
 flowchart TD
- subgraph mod["tf-mod-azuread-named-location"]
+ subgraph mod["terraform-azuread-named-location"]
  THIS["azuread_named_location.this<br/>(keystone)<br/>display_name"]
  IP["dynamic ip<br/>(when var.ip != null)<br/>ip_ranges, trusted"]
  COUNTRY["dynamic country<br/>(when var.country != null)<br/>countries_and_regions"]
@@ -74,7 +74,7 @@ flowchart TD
 ## 📁 Module Structure
 
 ```
-tf-mod-azuread-named-location/
+terraform-azuread-named-location/
 ├── providers.tf # azuread >= 2.0, < 4.0; terraform >= 1.12.0; no provider{} block
 ├── variables.tf # display_name, ip, country, timeouts
 ├── main.tf # azuread_named_location.this with dynamic ip/country/timeouts
@@ -89,7 +89,7 @@ tf-mod-azuread-named-location/
 
 ```hcl
 module "trusted_hq" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
 
   display_name = "Corporate HQ - Trusted"
   ip = {
@@ -120,26 +120,26 @@ Derived from the module's `outputs.tf` and the SCOPE.md Emits table. Primary out
 
 | This module output | Feeds into |
 |---|---|
-| `object_id` | `tf-mod-azuread-conditional-access-policy` → `conditions.locations.included_locations` / `excluded_locations` |
+| `object_id` | `terraform-azuread-conditional-access-policy` → `conditions.locations.included_locations` / `excluded_locations` |
 | `object_id` | Any Conditional Access automation keyed on named-location object IDs |
 | `location_type` | Caller logic that branches on `"ip"` vs `"country"` (e.g. CAE-eligibility checks) |
 | `display_name` | Audit logging, drift reports, policy documentation |
 
 ```hcl
 module "trusted_hq" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Corporate HQ - Trusted"
   ip           = { ip_ranges = ["198.51.100.0/24"], trusted = true }
 }
 
 module "block_sanctioned" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "High-Risk Countries"
   country      = { countries_and_regions = ["KP", "IR"] }
 }
 
 module "ca_geo_block" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-conditional-access-policy?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-conditional-access-policy?ref=v1.0.0"
   display_name = "Block sign-in from high-risk countries"
   #...
   conditions = {
@@ -173,7 +173,7 @@ module "ca_geo_block" {
 
 ```hcl
 module "office" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Branch Office"
   ip = {
     ip_ranges = ["198.51.100.0/24"]
@@ -188,7 +188,7 @@ module "office" {
 
 ```hcl
 module "us_only" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "United States"
   country = {
     countries_and_regions = ["US"]
@@ -203,7 +203,7 @@ module "us_only" {
 
 ```hcl
 module "corp_trusted" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Corporate HQ - Trusted"
   ip = {
     ip_ranges = ["198.51.100.0/24", "203.0.113.0/24"]
@@ -219,7 +219,7 @@ Trusted locations improve risk scoring and CAE accuracy. Remember: a trusted loc
 
 ```hcl
 module "ipv6_egress" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Corporate IPv6 Egress - Trusted"
   ip = {
     ip_ranges = ["2001:db8:abcd:0012::/64", "2001:db8::1/128"]
@@ -235,7 +235,7 @@ For real-time CAE enforcement, include **both** IPv4 and IPv6 egress ranges.
 
 ```hcl
 module "all_egress" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "All Corporate Egress - Trusted"
   ip = {
     ip_ranges = ["198.51.100.0/24", "203.0.113.0/24", "2001:db8:abcd::/48"]
@@ -250,7 +250,7 @@ module "all_egress" {
 
 ```hcl
 module "high_risk" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "High-Risk Countries"
   country = {
     countries_and_regions                 = ["KP", "IR", "SY", "CU"]
@@ -266,7 +266,7 @@ Setting `include_unknown_countries_and_regions = true` captures IPs that don't m
 
 ```hcl
 module "gps_switzerland" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "GPS - Switzerland"
   country = {
     countries_and_regions = ["CH"]
@@ -282,7 +282,7 @@ module "gps_switzerland" {
 
 ```hcl
 module "approved_countries" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Approved Operating Countries"
   country = {
     countries_and_regions = ["US", "CA", "GB"]
@@ -297,7 +297,7 @@ Reference as `included_locations` in an *allow* policy, or as `excluded_location
 
 ```hcl
 module "slow_tenant" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "VPN Egress"
   ip           = { ip_ranges = ["203.0.113.0/24"] }
 
@@ -320,7 +320,7 @@ locals {
 }
 
 module "casey_trusted_network" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Trusted Corporate Network"
   ip = {
     ip_ranges = concat(local.casey_egress_ipv4, local.casey_egress_ipv6)
@@ -335,7 +335,7 @@ module "casey_trusted_network" {
 
 ```hcl
 module "trusted_egress" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Trusted Egress - All"
   ip = {
     ip_ranges = ["198.51.100.0/24", "2001:db8:casey::/48"]
@@ -344,7 +344,7 @@ module "trusted_egress" {
 }
 
 module "approved_geo" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Approved Countries"
   country = {
     countries_and_regions                 = ["US", "CA"]
@@ -360,19 +360,19 @@ Two locations, two module calls — the hardened posture is "trusted egress is t
 
 ```hcl
 module "block_locations" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "High-Risk Countries"
   country      = { countries_and_regions = ["KP", "IR"] }
 }
 
 module "trusted_locations" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   display_name = "Corporate HQ - Trusted"
   ip           = { ip_ranges = ["198.51.100.0/24"], trusted = true }
 }
 
 module "ca_block_high_risk" {
-  source       = "git::https://github.com/microsoftexpert/tf-mod-azuread-conditional-access-policy?ref=v1.0.0"
+  source       = "git::https://github.com/microsoftexpert/terraform-azuread-conditional-access-policy?ref=v1.0.0"
   display_name = "Block sign-in from high-risk countries"
   state        = "enabledForReportingButNotEnforced" # report-only first
 
@@ -408,7 +408,7 @@ variable "branch_offices" {
 }
 
 module "branch_locations" {
-  source   = "git::https://github.com/microsoftexpert/tf-mod-azuread-named-location?ref=v1.0.0"
+  source   = "git::https://github.com/microsoftexpert/terraform-azuread-named-location?ref=v1.0.0"
   for_each = var.branch_offices
 
   display_name = each.value.display_name
@@ -490,7 +490,7 @@ module "branch_locations" {
 ## 🚀 Runbook
 
 ```powershell
-cd C:\GitHubCode\newazureadmodules\tf-mod-azuread-named-location
+cd C:\GitHubCode\newazureadmodules\terraform-azuread-named-location
 terraform init -backend=false
 terraform validate
 terraform fmt -check
@@ -523,7 +523,7 @@ terraform fmt -check
 - [Block access by location](https://learn.microsoft.com/entra/identity/conditional-access/policy-block-by-location)
 - [IPv6 support in Microsoft Entra ID](https://learn.microsoft.com/troubleshoot/entra/entra-id/ad-dmn-services/azure-ad-ipv6-support)
 - [Continuous Access Evaluation — location limitations](https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation#limitations)
-- `tf-mod-azuread-conditional-access-policy` — the primary consumer of `object_id`
+- `terraform-azuread-conditional-access-policy` — the primary consumer of `object_id`
 
 ---
 
